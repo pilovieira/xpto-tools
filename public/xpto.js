@@ -47,6 +47,11 @@
     braces: '<path d="M8 3H7a2 2 0 0 0-2 2v5a2 2 0 0 1-2 2 2 2 0 0 1 2 2v5c0 1.1.9 2 2 2h1"/><path d="M16 21h1a2 2 0 0 0 2-2v-5c0-1.1.9-2 2-2a2 2 0 0 1-2-2V5a2 2 0 0 0-2-2h-1"/>',
     shrink: '<path d="m15 15 6 6"/><path d="m15 15v5m0-5h5"/><path d="m9 9-6-6"/><path d="M9 9V4m0 5H4"/><path d="m15 9 6-6"/><path d="M15 9V4m0 5h5"/><path d="m9 15-6 6"/><path d="M9 15v5m0-5H4"/>',
     globe: '<circle cx="12" cy="12" r="10"/><path d="M2 12h20"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>',
+    film: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M7 3v18"/><path d="M3 7.5h4"/><path d="M3 12h18"/><path d="M3 16.5h4"/><path d="M17 3v18"/><path d="M17 7.5h4"/><path d="M17 16.5h4"/>',
+    play: '<polygon points="6 3 20 12 6 21 6 3"/>',
+    pause: '<rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/>',
+    undo: '<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>',
+    redo: '<path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/>',
     info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>'
   };
   const icon = (name, cls = '') =>
@@ -77,7 +82,10 @@
       chips: ['PNG / JPG / WebP', 'Reorder pages', 'Private'], admin: '/admin/image-to-pdf', adminDesc: 'Usage log: PDFs generated, images combined and page settings.' },
     { id: 'image-compressor', name: 'Image Compressor', href: '/image-compressor', admin: '/admin/image-compressor', icon: 'shrink', tone: 'pink',
       desc: 'Shrink photos to a target size in MB so any website accepts them. Compression runs in your browser.',
-      chips: ['Target size in MB', 'JPEG / WebP', 'Batch + ZIP'], adminDesc: 'Review compressed images, sizes saved and who used the tool.' }
+      chips: ['Target size in MB', 'JPEG / WebP', 'Batch + ZIP'], adminDesc: 'Review compressed images, sizes saved and who used the tool.' },
+    { id: 'video-editor', name: 'Video Editor', href: '/video-editor', icon: 'film', tone: 'violet',
+      desc: 'Cut, speed up, stretch, blur and crop video on a timeline with video and audio tracks. Everything runs in your browser.',
+      chips: ['Timeline', 'Speed & cuts', 'Stretch, blur, crop'], admin: '/admin/video-editor', adminDesc: 'Review edited videos, originals, exports and who used the editor.' }
   ];
 
   /* Admin-only pages (no public tool): shown in the admin area only */

@@ -20,6 +20,7 @@ A collection of lightweight, high-performance developer utilities powered by Nod
 | ✍️ PDF Signer | `/pdf-signer` | Drag/resize a signature image onto any page; signing runs in the browser, and the original, signed PDF and signature image are stored server-side for admin review (`SIGNER_RETENTION_DAYS`, default 30) |
 | 🖼️ Image to PDF | `/image-to-pdf` | Reorder images, choose page size/orientation, fully client-side |
 | 📉 Image Compressor | `/image-compressor` | Shrink photos to a target size in MB (or a quality %), JPEG/WebP, batch + ZIP. Compressed in the browser; a copy of each original and its result is kept server-side for admin review (`IMG_RETENTION_DAYS`, default 30) |
+| 🎬 Video Editor | `/video-editor` | Timeline editor with video and audio tracks: cut, split, reorder, per-clip speed, volume/fades, crop, blur, pixelate, stretch/squash regions, flips, colour. Rendered in the browser (WebCodecs, self-hosted `mp4-muxer`); originals and the export are uploaded in 8 MB chunks and kept for admin review (`VIDEO_RETENTION_DAYS`, default 14) |
 
 Every tool with server-side activity has a dashboard under **`/admin`** (login required): logs, stats, and — for the shortener and PDF splitter — management actions.
 

@@ -39,7 +39,7 @@ app.get('/healthz', async (req, res) => {
 });
 
 // The PDF and image uploads parse their own (raw) bodies; everything else is small JSON/forms
-const RAW_UPLOADS = new Set(['/pdf-splitter/upload', '/image-compressor/upload', '/pdf-signer/upload']);
+const RAW_UPLOADS = new Set(['/pdf-splitter/upload', '/image-compressor/upload', '/pdf-signer/upload', '/video-editor/upload']);
 const jsonBody = express.json({ limit: '100kb' });
 const formBody = express.urlencoded({ extended: false, limit: '100kb' });
 app.use((req, res, next) => (RAW_UPLOADS.has(req.path) ? next() : jsonBody(req, res, () => formBody(req, res, next))));
@@ -55,6 +55,7 @@ app.use(require('./pdf-splitter').router);
 app.use(require('./pdf-signer').router);
 app.use(require('./image-to-pdf').router);
 app.use(require('./image-compressor').router);
+app.use(require('./video-editor').router);
 
 // Home page, then short links
 const { redirectToUrl } = require('./shortener');

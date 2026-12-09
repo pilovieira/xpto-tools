@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Video Editor Admin — XPTO Tools</title>
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/favicon.ico">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/public/xpto.css">
+  <script src="/public/xpto.js"></script>
+  <style>
+    .gallery { display: grid; gap: 14px; padding: 18px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+    .tile { background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+    .tile video { width: 100%; aspect-ratio: 16 / 9; background: #000; display: block; }
+    .tile-body { padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; }
+    .tile-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  </style>
+</head>
+<body data-area="admin" data-active="video-editor">
+  <main class="container wide">
+    <div data-page-head data-tool="video-editor"></div>
+    <div id="stats"></div>
+
+    <section class="card flush">
+      <div class="tabs">
+        <button class="tab active" data-tab="gallery">Stored videos</button>
+        <button class="tab" data-tab="logs">Usage history</button>
+        <span class="spacer"></span>
+        <button class="btn btn-icon btn-sm btn-ghost" id="refresh" title="Refresh" aria-label="Refresh" style="align-self:center"></button>
+      </div>
+      <div id="content"><div class="loader"></div></div>
+    </section>
+  </main>
+
+  <script>
+    let data = { files: [], logs: [], totals: {} };
+    let tab = 'gallery';
+    const content = X.$('#content');
+    X.$('#refresh').innerHTML = X.icon('refresh', 'icon-sm');
+
+    const url = (name, inline) => `/admin/video-editor/files/${encodeURIComponent(name)}${inline ? '?inline=1' : ''}`;
+    const parse = f => { const m = /^([a-f0-9-]{36})_(original|export)(\d+)\./.exec(f.filename); return m ? { sid: m[1], kind: m[2], idx: +m[3] } : null; };
+    const dur = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, '0')}`;
+
+    function render() {
+      if (tab === 'gallery') {
+        if (!data.files.length) {
+          X.table(content, [], [], { empty: { icon: 'folder', title: 'No videos on disk', text: 'Videos edited in the Video Editor will appear here.' } });
+          return;
+        }
+        const logBySid = new Map();
+        data.logs.forEach(l => { if (l.sid && !logBySid.has(l.sid)) logBySid.set(l.sid, l); });
+        content.innerHTML = `<div class="gallery">${data.files.map(f => {
+          const p = parse(f); if (!p) return '';
+          const l = logBySid.get(p.sid);
+          const label = p.kind === 'export' ? 'Export' : 'Original';
+          const name = p.kind === 'original' && l && l.sources[p.idx] ? l.sources[p.idx].name : f.filename;
+          return `<div class="tile">
+            <video controls preload="none" src="${url(f.filename, true)}"></video>
+            <div class="tile-body">
+              <div class="cell-trunc" style="max-width:100%" title="${X.esc(name)}">${X.esc(name)}</div>
+              <div class="muted"><span class="badge ${p.kind === 'export' ? 'badge-ok' : 'badge-info'}">${label}</span> ${X.esc(X.fmtBytes(f.size))}${l && p.kind === 'export' ? ` · ${dur(l.out.duration)} · ${l.out.width}×${l.out.height}` : ''}</div>
+              <div class="muted">${X.esc(X.fmtDate(f.birthtime))}${l ? ` · ${X.ipBadge(l.ip)}` : ''}</div>
+              ${l && l.ops.length ? `<div class="muted">${l.ops.map(o => `<span class="badge">${X.esc(o)}</span>`).join(' ')}</div>` : ''}
+              <div class="tile-actions">
+                <a class="btn btn-sm" href="${url(f.filename)}">${X.icon('download', 'icon-sm')} Download</a>
+                <button class="btn btn-sm btn-danger btn-icon" data-delete="${X.esc(p.sid)}" title="Delete session" aria-label="Delete session">${X.icon('trash', 'icon-sm')}</button>
+              </div>
+            </div></div>`;
+        }).join('')}</div>`;
+      } else {
+        X.table(content, [
+          { label: 'Time', html: l => X.timeCell(l.timestamp) },
+          { label: 'Source files', html: l => X.truncCell(l.sources.map(s => s.name).join(', ')) },
+          { label: 'Clips', th: 'num', cls: 'num', html: l => String(l.clips) },
+          { label: 'Edits', html: l => l.ops.length ? l.ops.map(o => `<span class="badge">${X.esc(o)}</span>`).join(' ') : '<span class="muted">—</span>' },
+          { label: 'Output', html: l => `${l.out.width}×${l.out.height} · ${l.out.fps} fps<div class="muted" style="font-size:12px">${dur(l.out.duration)} · ${X.esc(X.fmtBytes(l.out.size))} · ${X.esc(l.out.quality)} · ${l.out.audio ? 'audio' : 'no audio'}</div>` },
+          { label: 'Client IP', html: l => X.ipBadge(l.ip) },
+          { label: 'User agent', html: l => X.uaCell(l.userAgent) },
+          { label: '', html: l => l.sid ? `<button class="btn btn-sm btn-danger btn-icon" data-delete="${X.esc(l.sid)}" title="Delete session" aria-label="Delete session">${X.icon('trash', 'icon-sm')}</button>` : '' }
+        ], data.logs, { empty: { icon: 'list', title: 'No usage logs', text: 'No video exports have been logged yet.' } });
+      }
+    }
+
+    content.addEventListener('click', async e => {
+      const btn = e.target.closest('[data-delete]');
+      if (!btn) return;
+      const ok = await X.confirm('This deletes every original and export of this editing session from disk and clears its log entry.', { title: 'Delete this session?', confirmText: 'Delete' });
+      if (!ok) return;
+      try {
+        await X.api(`/admin/video-editor/sessions/${encodeURIComponent(btn.dataset.delete)}`, { method: 'DELETE' });
+        X.toast('Session deleted');
+        load();
+      } catch (err) {
+        X.toast(err.message, 'error');
+      }
+    });
+
+    X.$$('.tab').forEach(t => t.addEventListener('click', () => {
+      X.$$('.tab').forEach(x => x.classList.toggle('active', x === t));
+      tab = t.dataset.tab;
+      render();
+    }));
+
+    async function load() {
+      await X.withBusy(X.$('#refresh'), async () => {
+        try {
+          data = await X.api('/admin/video-editor/data');
+          const t = data.totals;
+          X.stats(X.$('#stats'), [
+            { label: 'Videos exported', value: t.count.toLocaleString(), tone: 'violet' },
+            { label: 'Total duration', value: `${Math.round(t.secondsOut / 60).toLocaleString()} min`, tone: 'pink' },
+            { label: 'Exported size', value: X.fmtBytes(t.bytesOut), tone: 'teal' },
+            { label: 'Size on disk', value: X.fmtBytes(data.files.reduce((s, f) => s + f.size, 0)), tone: 'amber' },
+            { label: 'Unique IPs (recent)', value: new Set(data.logs.map(l => l.ip)).size.toLocaleString(), tone: 'sky' }
+          ]);
+          render();
+        } catch (err) {
+          content.innerHTML = '';
+          X.toast(err.message, 'error');
+        }
+      });
+    }
+
+    X.$('#refresh').addEventListener('click', load);
+    load();
+  </script>
+</body>
+</html>
