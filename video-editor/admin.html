@@ -77,7 +77,7 @@
           { label: 'Source files', html: l => X.truncCell(l.sources.map(s => s.name).join(', ')) },
           { label: 'Clips', th: 'num', cls: 'num', html: l => String(l.clips) },
           { label: 'Edits', html: l => l.ops.length ? l.ops.map(o => `<span class="badge">${X.esc(o)}</span>`).join(' ') : '<span class="muted">—</span>' },
-          { label: 'Output', html: l => `${l.out.width}×${l.out.height} · ${l.out.fps} fps<div class="muted" style="font-size:12px">${dur(l.out.duration)} · ${X.esc(X.fmtBytes(l.out.size))} · ${X.esc(l.out.quality)} · ${l.out.audio ? 'audio' : 'no audio'}</div>` },
+          { label: 'Output', html: l => `${l.out.width}×${l.out.height} · ${l.out.fps} fps<div class="muted" style="font-size:12px">${dur(l.out.duration)} · ${X.esc(X.fmtBytes(l.out.size))} · ${X.esc(l.out.quality)} · ${l.out.audio ? 'audio' : 'no audio'}${l.out.format ? ' · ' + X.esc(l.out.format) : ''}</div>` },
           { label: 'Client IP', html: l => X.ipBadge(l.ip) },
           { label: 'User agent', html: l => X.uaCell(l.userAgent) },
           { label: '', html: l => l.sid ? `<button class="btn btn-sm btn-danger btn-icon" data-delete="${X.esc(l.sid)}" title="Delete session" aria-label="Delete session">${X.icon('trash', 'icon-sm')}</button>` : '' }

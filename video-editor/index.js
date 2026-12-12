@@ -128,7 +128,7 @@ router.post('/video-editor/log', rateLimit({ windowMs: 60 * 1000, max: 60 }), as
     sources: (Array.isArray(sources) ? sources : []).slice(0, 20).map(s => ({ name: str(s.name, 200), size: int(s.size), duration: num(s.duration, 1e6), width: int(s.width), height: int(s.height) })),
     clips: int(clips),
     ops: (Array.isArray(ops) ? ops : []).slice(0, 30).map(o => str(o, 40)),
-    out: { duration: num(out.duration, 1e6), width: int(out.width), height: int(out.height), fps: int(out.fps), size: int(out.size), quality: str(out.quality, 12), audio: !!out.audio, codec: str(out.codec, 20), seconds: num(out.seconds, 1e6) },
+    out: { duration: num(out.duration, 1e6), width: int(out.width), height: int(out.height), fps: int(out.fps), size: int(out.size), quality: str(out.quality, 12), audio: !!out.audio, codec: str(out.codec, 20), format: str(out.format, 8), seconds: num(out.seconds, 1e6) },
     ...requestMeta(req)
   };
   await pushLog(LOG_KEY, entry);
